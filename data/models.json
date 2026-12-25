@@ -1,0 +1,160 @@
+{
+  "updatedAt": "2026-12-25T06:32:13.553Z",
+  "source": "https://artificialanalysis.ai/",
+  "models": [
+    {
+      "slug": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "vendor": "Anthropic",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 65.2,
+        "Xhigh": 62.1,
+        "High": 61.2,
+        "Medium": 58.9,
+        "Low": 58.7
+      }
+    },
+    {
+      "slug": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "vendor": "Anthropic",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 59.3,
+        "Xhigh": 57.4,
+        "High": 54.2,
+        "Medium": 49.1,
+        "Low": 45.9
+      }
+    },
+    {
+      "slug": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "vendor": "Anthropic",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 55.1,
+        "Xhigh": 53.6,
+        "High": 47.6,
+        "Medium": 44.7,
+        "Low": 31.8
+      }
+    },
+    {
+      "slug": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "vendor": "Anthropic",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 52.2,
+        "Xhigh": 46.4,
+        "High": 37.7,
+        "Medium": 27.9,
+        "Low": 23.1
+      }
+    },
+    {
+      "slug": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "vendor": "OpenAI",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Persistent": 60.7,
+        "Max": 61.5,
+        "Xhigh": 58.9,
+        "High": 57.6,
+        "Medium": 53.7,
+        "Low": 38.6
+      }
+    },
+    {
+      "slug": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "vendor": "OpenAI",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 53.8,
+        "Xhigh": 51.8,
+        "High": 51.1,
+        "Medium": 47.9,
+        "Low": 35.9
+      }
+    },
+    {
+      "slug": "gpt-6-2-astra",
+      "name": "GPT-6.2 Astra",
+      "vendor": "OpenAI",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "nodata",
+      "scores": {}
+    },
+    {
+      "slug": "gpt-6-1-terra",
+      "name": "GPT-6.1 Terra",
+      "vendor": "OpenAI",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Max": 47.1,
+        "Xhigh": 41.1,
+        "High": 37.9,
+        "Medium": 33.7,
+        "Low": 25,
+        "Non-reasoning": 28.3
+      }
+    },
+    {
+      "slug": "mai-code-2",
+      "name": "MAI Code 2",
+      "vendor": "Microsoft",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "nodata",
+      "scores": {}
+    },
+    {
+      "slug": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "vendor": "Google",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "High": 55.3,
+        "Medium": 53.5,
+        "Low": 50.3
+      }
+    },
+    {
+      "slug": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "vendor": "Google",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Xhigh": 59.4,
+        "High": 56.8,
+        "Medium": 50.5,
+        "Low": 38.8
+      }
+    },
+    {
+      "slug": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "vendor": "Google",
+      "fetchedAt": "2026-12-25T06:32:13.553Z",
+      "status": "ok",
+      "scores": {
+        "Xhigh": 50.9,
+        "High": 47.3,
+        "Medium": 36.4,
+        "Low": 22
+      }
+    }
+  ]
+}

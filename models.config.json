@@ -1,0 +1,17 @@
+{
+  "$comment": "要抓取的模型。slug 是 https://artificialanalysis.ai/models/<slug> 的最后一段；vendor 可选，用于覆盖自动识别的厂商。顺序即页面上的默认顺序。",
+  "models": [
+    { "slug": "claude-opus-5-6" },
+    { "slug": "claude-sonnet-5-6" },
+    { "slug": "claude-opus-5-5" },
+    { "slug": "claude-sonnet-5-5" },
+    { "slug": "gpt-6-3-astra" },
+    { "slug": "gpt-6-2-sol" },
+    { "slug": "gpt-6-2-astra" },
+    { "slug": "gpt-6-1-terra" },
+    { "slug": "mai-code-2" },
+    { "slug": "gemini-4-carbon" },
+    { "slug": "gemini-4-neon" },
+    { "slug": "gemini-4-hydrogen" }
+  ]
+}

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型 Intelligence Index 对比</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d; --text: #e6edf3;
+    --muted: #8b949e; --accent: #2f81f7; --grid: #21262d; --ok: #3fb950; --err: #f85149; --warn: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .sub a { color: var(--accent); }
+  nav.tabs { display: flex; gap: 4px; padding: 14px 24px 0; border-bottom: 1px solid var(--border); }
+  nav.tabs button { background: none; border: none; color: var(--muted); padding: 8px 14px; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .view { display: none; } .view.active { display: block; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px 24px 24px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  aside { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; align-self: start; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  fieldset { border: none; margin: 0 0 14px; padding: 0; }
+  legend { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; width: 100%; }
+  legend .links button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px; padding: 0 0 0 8px; }
+  label.opt { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 0; cursor: pointer; }
+  label.opt.disabled { color: var(--muted); cursor: not-allowed; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+  .note { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button { flex: 1; background: transparent; color: var(--text); border: none; padding: 6px 4px; font-size: 12px; cursor: pointer; border-right: 1px solid var(--border); }
+  .seg button:last-child { border-right: none; }
+  .seg button.active { background: var(--accent); color: #fff; }
+  select, input[type=text] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .chart-title { font-size: 19px; font-weight: 700; }
+  .chart-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin: 10px 0 4px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  #chartWrap { width: 100%; overflow-x: auto; }
+  svg text { fill: var(--text); font-family: inherit; }
+  .empty { color: var(--muted); padding: 60px; text-align: center; }
+  #tip { position: fixed; pointer-events: none; background: #1f2937; border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  rect.bar { transition: opacity .15s; } rect.bar:hover { opacity: .8; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+  .manage { padding: 16px 24px 24px; display: grid; gap: 16px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type=text] { flex: 1; min-width: 220px; width: auto; }
+  h2 { font-size: 15px; margin: 0 0 4px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.6; }
+  .hint code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 10px; font-size: 11px; border: 1px solid var(--border); }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.err { color: var(--err); border-color: var(--err); }
+  .pill.nodata { color: var(--muted); }
+  .scores { display: flex; flex-wrap: wrap; gap: 4px; }
+  .scores span { font-size: 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; color: var(--muted); }
+  .scores b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>模型 Intelligence Index 对比</h1>
+    <div class="sub">数据来源：<a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a> Intelligence Index · <span id="dataStamp"></span></div>
+  </div>
+  <div class="actions">
+        <a class="btn primary" id="runAction" target="_blank" rel="noopener">运行抓取</a>
+  </div>
+</header>
+<nav class="tabs">
+  <button data-tab="chart" class="active">图表</button>
+  <button data-tab="manage">数据管理</button>
+</nav>
+
+<section class="view active" id="view-chart">
+  <div class="layout">
+    <aside>
+      <fieldset>
+        <legend>快速预设</legend>
+        <div class="presets">
+          <button class="btn" data-preset="medium">全部 · Medium</button>
+          <button class="btn" data-preset="max">全部 · 最高档</button>
+          <button class="btn" data-preset="claude">Claude 全档位</button>
+          <button class="btn" data-preset="all">全部模型全档位</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>模型 <span class="links"><button data-all="models">全选</button><button data-none="models">清空</button></span></legend>
+        <div id="models"></div>
+      </fieldset>
+      <fieldset>
+        <legend>推理强度 <span class="links"><button data-all="efforts">全选</button><button data-none="efforts">清空</button></span></legend>
+        <div id="efforts"></div>
+        <label class="opt" style="margin-top:4px"><input type="checkbox" id="bestOnly"> 每个模型只显示所选档位中的最高分</label>
+      </fieldset>
+      <fieldset>
+        <legend>方向</legend>
+        <div class="seg" id="orient"><button data-v="h" class="active">横向</button><button data-v="v">纵向</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>排序方式</legend>
+        <select id="sort">
+          <option value="score-desc">分数 高 → 低</option>
+          <option value="score-asc">分数 低 → 高</option>
+          <option value="name">模型名称 A → Z</option>
+          <option value="vendor">厂商</option>
+          <option value="effort">推理强度 低 → 高</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>分组方式</legend>
+        <select id="group">
+          <option value="none">不分组</option>
+          <option value="model">按模型</option>
+          <option value="effort">按推理强度</option>
+          <option value="vendor">按厂商</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>颜色依据</legend>
+        <select id="color">
+          <option value="vendor">厂商</option>
+          <option value="effort">推理强度</option>
+          <option value="model">模型</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>显示</legend>
+        <label class="opt"><input type="checkbox" id="showValues" checked> 显示数值</label>
+        <label class="opt"><input type="checkbox" id="zeroBase" checked> 坐标轴从 0 开始</label>
+      </fieldset>
+    </aside>
+    <main class="card">
+      <div class="chart-head">
+        <div><div class="chart-title" id="title"></div><div class="chart-sub" id="subtitle"></div></div>
+        <div class="actions"><button class="btn" id="dlPng">下载 PNG</button><button class="btn" id="dlSvg">下载 SVG</button></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div id="chartWrap"></div>
+      <div class="foot" id="footnote"></div>
+    </main>
+  </div>
+</section>
+
+<section class="view" id="view-manage">
+  <div class="manage">
+    <div class="card">
+      <h2>数据来源</h2>
+      <p class="hint">数据由 GitHub Action 抓取 <code>artificialanalysis.ai/models/&lt;slug&gt;</code> 并解析出每个推理档位的 Intelligence Index，结果提交到仓库的 <code>data/models.json</code>，本页直接读取该文件。<br>
+      更新数据：到 GitHub Actions 手动运行 <b>Scrape</b> 工作流，完成后约 1 分钟页面自动更新。<br>
+      增删模型：编辑仓库里的 <code>models.config.json</code>（slug 就是模型页网址的最后一段），然后运行一次抓取。</p>
+      <div class="row">
+        <a class="btn primary" id="runAction2" target="_blank" rel="noopener">去 GitHub Actions 运行抓取</a>
+        <a class="btn" id="editConfig" target="_blank" rel="noopener">编辑模型列表</a>
+        <a class="btn" href="data/models.json" target="_blank" rel="noopener">查看 JSON</a>
+        <span class="sub" id="updatedAt"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>模型列表</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>模型</th><th>slug</th><th>厂商</th><th>各档位分数</th><th>状态</th><th>抓取时间</th></tr></thead>
+          <tbody id="modelTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="tip"></div>
+
+<script>
+// ---------- Data ----------
+const REPO = "thoslin/intel-compare";
+let db = { updatedAt: null, models: [], scores: {} };
+async function loadData() {
+  const res = await fetch("data/models.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const j = await res.json();
+  db = {
+    updatedAt: j.updatedAt,
+    models: j.models.map(({ scores, ...m }) => m),
+    scores: Object.fromEntries(j.models.map(m => [m.slug, m.scores || {}])),
+  };
+}
+
+// ---------- Constants ----------
+const EFFORT_ORDER = ["Non-reasoning", "Minimal", "Low", "Medium", "High", "Xhigh", "Max", "Persistent", "Default"];
+const EFFORT_LABEL = { "Non-reasoning": "无推理", Default: "默认" };
+const effLabel = e => EFFORT_LABEL[e] || e;
+const EFFORT_COLORS = { "Non-reasoning": "#6e7681", Minimal: "#c6dbef", Low: "#9ecae1", Medium: "#6baed6", High: "#3182bd", Xhigh: "#8c6bb1", Max: "#e7298a", Persistent: "#f59e0b", Default: "#a1a1aa" };
+const VENDOR_COLORS = { Anthropic: "#d97757", OpenAI: "#3fb68b", Google: "#4c8df6", Microsoft: "#f2c94c", xAI: "#e5e7eb", Meta: "#7c9cff", DeepSeek: "#5b8def", Alibaba: "#ff8a3d", Mistral: "#fa520f" };
+const MODEL_PALETTE = ["#d97757","#f4a261","#e76f51","#c9a227","#3fb68b","#2a9d8f","#8ecae6","#4c8df6","#a78bfa","#f472b6","#94a3b8","#84cc16","#22d3ee","#fb7185"];
+function hashColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 60% 60%)`; }
+const vendorColor = v => VENDOR_COLORS[v] || hashColor(v || "?");
+function modelColor(slug) { const i = db.models.findIndex(m => m.slug === slug); return MODEL_PALETTE[i % MODEL_PALETTE.length]; }
+function effortColor(e) { return EFFORT_COLORS[e] || hashColor(e); }
+const effortIdx = e => { const i = EFFORT_ORDER.indexOf(e); return i < 0 ? 99 : i; };
+
+// ---------- Derived data ----------
+function allRows() {
+  return db.models.flatMap(m => Object.entries(db.scores[m.slug] || {})
+    .filter(([, s]) => typeof s === "number")
+    .map(([effort, score]) => ({ slug: m.slug, model: m.name, vendor: m.vendor, effort, score })));
+}
+function effortsPresent() { return [...new Set(allRows().map(r => r.effort))].sort((a, b) => effortIdx(a) - effortIdx(b)); }
+const hasData = slug => Object.values(db.scores[slug] || {}).some(v => typeof v === "number");
+function vendorOrder() { const seen = []; db.models.forEach(m => { if (!seen.includes(m.vendor)) seen.push(m.vendor); }); return seen; }
+
+// ---------- Chart state ----------
+const state = {
+  models: new Set(db.models.filter(m => hasData(m.slug)).map(m => m.slug)),
+  efforts: new Set(["Medium"]),
+  orient: "h", sort: "score-desc", group: "none", color: "vendor",
+  showValues: true, zeroBase: true, bestOnly: false,
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function buildControls() {
+  $("models").innerHTML = db.models.map(m => {
+    const nd = !hasData(m.slug);
+    return `<label class="opt ${nd ? "disabled" : ""}">
+      <input type="checkbox" value="${esc(m.slug)}" ${nd ? "disabled" : ""} ${state.models.has(m.slug) ? "checked" : ""}>
+      <span class="swatch" style="background:${vendorColor(m.vendor)}"></span>${esc(m.name)}
+      ${nd ? '<span class="note">无数据</span>' : ""}</label>`;
+  }).join("");
+  const rows = allRows();
+  $("efforts").innerHTML = effortsPresent().map(e => {
+    const n = rows.filter(d => d.effort === e).length;
+    return `<label class="opt"><input type="checkbox" value="${esc(e)}" ${state.efforts.has(e) ? "checked" : ""}>
+      <span class="swatch" style="background:${effortColor(e)}"></span>${esc(effLabel(e))}<span class="note">${n} 个模型</span></label>`;
+  }).join("");
+  const times = db.models.map(m => m.fetchedAt).filter(Boolean).sort();
+  $("dataStamp").textContent = times.length ? `数据更新于 ${fmtTime(times[times.length - 1])}` : "暂无数据";
+}
+
+function syncControls() {
+  document.querySelectorAll("#models input").forEach(i => i.checked = state.models.has(i.value));
+  document.querySelectorAll("#efforts input").forEach(i => i.checked = state.efforts.has(i.value));
+  document.querySelectorAll("#orient button").forEach(b => b.classList.toggle("active", b.dataset.v === state.orient));
+  $("sort").value = state.sort; $("group").value = state.group; $("color").value = state.color;
+  $("showValues").checked = state.showValues; $("zeroBase").checked = state.zeroBase; $("bestOnly").checked = state.bestOnly;
+}
+
+function bindChartControls() {
+  $("models").addEventListener("change", e => { e.target.checked ? state.models.add(e.target.value) : state.models.delete(e.target.value); render(); });
+  $("efforts").addEventListener("change", e => { e.target.checked ? state.efforts.add(e.target.value) : state.efforts.delete(e.target.value); render(); });
+  document.querySelectorAll("[data-all]").forEach(b => b.onclick = () => {
+    if (b.dataset.all === "models") db.models.filter(m => hasData(m.slug)).forEach(m => state.models.add(m.slug));
+    else effortsPresent().forEach(e => state.efforts.add(e));
+    syncControls(); render();
+  });
+  document.querySelectorAll("[data-none]").forEach(b => b.onclick = () => {
+    (b.dataset.none === "models" ? state.models : state.efforts).clear(); syncControls(); render();
+  });
+  document.querySelectorAll("#orient button").forEach(b => b.onclick = () => { state.orient = b.dataset.v; syncControls(); render(); });
+  ["sort", "group", "color"].forEach(k => $(k).onchange = e => { state[k] = e.target.value; render(); });
+  ["showValues", "zeroBase", "bestOnly"].forEach(k => $(k).onchange = e => { state[k] = e.target.checked; render(); });
+  document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+  $("dlSvg").onclick = downloadSvg; $("dlPng").onclick = downloadPng;
+  window.addEventListener("resize", () => { if ($("view-chart").classList.contains("active")) render(); });
+}
+
+function applyPreset(p) {
+  const all = db.models.filter(m => hasData(m.slug)).map(m => m.slug);
+  const effs = effortsPresent();
+  state.bestOnly = false;
+  if (p === "medium") Object.assign(state, { models: new Set(all), efforts: new Set(["Medium"]), group: "none", color: "vendor", sort: "score-desc" });
+  if (p === "max") Object.assign(state, { models: new Set(all), efforts: new Set(effs), bestOnly: true, group: "none", color: "effort", sort: "score-desc" });
+  if (p === "claude") Object.assign(state, { models: new Set(db.models.filter(m => hasData(m.slug) && m.vendor === "Anthropic").map(m => m.slug)), efforts: new Set(effs), group: "model", color: "effort", sort: "effort" });
+  if (p === "all") Object.assign(state, { models: new Set(all), efforts: new Set(effs), group: "model", color: "effort", sort: "score-desc" });
+  syncControls(); render();
+}
+
+function cmp(a, b) {
+  const vo = vendorOrder();
+  switch (state.sort) {
+    case "score-asc": return a.score - b.score;
+    case "name": return a.model.localeCompare(b.model) || effortIdx(a.effort) - effortIdx(b.effort);
+    case "vendor": return vo.indexOf(a.vendor) - vo.indexOf(b.vendor) || b.score - a.score;
+    case "effort": return effortIdx(a.effort) - effortIdx(b.effort) || b.score - a.score;
+    default: return b.score - a.score;
+  }
+}
+
+function getRows() {
+  let rows = allRows().filter(d => state.models.has(d.slug) && state.efforts.has(d.effort));
+  if (state.bestOnly) {
+    const best = {};
+    rows.forEach(r => { if (!best[r.slug] || r.score > best[r.slug].score) best[r.slug] = r; });
+    rows = Object.values(best);
+  }
+  return rows;
+}
+
+function groupRows(rows) {
+  if (state.group === "none") return [{ key: null, items: [...rows].sort(cmp) }];
+  const keyOf = r => state.group === "model" ? r.model : r[state.group];
+  const map = new Map();
+  rows.forEach(r => { const k = keyOf(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
+  const groups = [...map.entries()].map(([key, items]) => ({ key, items: items.sort(cmp), max: Math.max(...items.map(i => i.score)), min: Math.min(...items.map(i => i.score)) }));
+  const vo = vendorOrder();
+  if (state.group === "effort" && !state.sort.startsWith("score")) groups.sort((a, b) => effortIdx(a.key) - effortIdx(b.key));
+  else groups.sort({
+    "score-desc": (a, b) => b.max - a.max,
+    "score-asc": (a, b) => a.min - b.min,
+    name: (a, b) => String(a.key).localeCompare(String(b.key)),
+    vendor: (a, b) => vo.indexOf(a.items[0].vendor) - vo.indexOf(b.items[0].vendor) || b.max - a.max,
+    effort: (a, b) => b.max - a.max,
+  }[state.sort]);
+  return groups;
+}
+
+function barLabel(r) {
+  if (state.group === "model") return effLabel(r.effort);
+  if (state.group === "effort") return r.model;
+  if (state.efforts.size === 1 && !state.bestOnly) return r.model;
+  return `${r.model} · ${effLabel(r.effort)}`;
+}
+const groupLabel = k => state.group === "effort" ? effLabel(k) : k;
+function colorOf(r) {
+  if (state.color === "effort") return effortColor(r.effort);
+  if (state.color === "model") return modelColor(r.slug);
+  return vendorColor(r.vendor);
+}
+
+function niceTicks(lo, hi) {
+  const span = hi - lo, step = span > 40 ? 10 : span > 15 ? 5 : 2;
+  const start = Math.floor(lo / step) * step, end = Math.ceil(hi / step) * step;
+  const t = []; for (let v = start; v <= end + 1e-9; v += step) t.push(v);
+  return { ticks: t, lo: start, hi: end };
+}
+function measure(text, size = 12) {
+  const c = measure.c || (measure.c = document.createElement("canvas").getContext("2d"));
+  c.font = `${size}px -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif`;
+  return c.measureText(text).width;
+}
+
+function render() {
+  const rows = getRows();
+  const groups = groupRows(rows);
+  const effList = effortsPresent().filter(e => state.efforts.has(e)).map(effLabel);
+  $("title").textContent = state.bestOnly ? "各模型最高档位 Intelligence Index" :
+    effList.length === 1 ? `${effList[0]} 推理强度下的 Intelligence Index` : "Intelligence Index 对比";
+  $("subtitle").textContent = `推理强度：${effList.join(" / ") || "未选择"} · ${rows.length} 个数据点`;
+
+  const vo = vendorOrder();
+  const legendItems = state.color === "vendor" ? [...new Set(rows.map(r => r.vendor))].sort((a, b) => vo.indexOf(a) - vo.indexOf(b)).map(v => [v, vendorColor(v)])
+    : state.color === "effort" ? effortsPresent().filter(e => rows.some(r => r.effort === e)).map(e => [effLabel(e), effortColor(e)])
+    : db.models.filter(m => rows.some(r => r.slug === m.slug)).map(m => [m.name, modelColor(m.slug)]);
+  $("legend").innerHTML = legendItems.map(([n, c]) => `<span><i class="swatch" style="background:${c}"></i>${esc(n)}</span>`).join("");
+
+  const noData = db.models.filter(m => !hasData(m.slug)).map(m => m.name);
+  const selMissing = db.models.filter(m => state.models.has(m.slug) && hasData(m.slug) && !rows.some(r => r.slug === m.slug)).map(m => m.name);
+  $("footnote").innerHTML = [
+    selMissing.length ? `所选档位下无数据：${selMissing.map(esc).join("、")}。` : "",
+    noData.length ? `暂无 Intelligence Index：${noData.map(esc).join("、")}。` : "",
+    "Claude 系列档位对应 “Default Fallback” 条目。",
+  ].join(" ");
+
+  if (!rows.length) { $("chartWrap").innerHTML = '<div class="empty">请至少选择一个有数据的模型和推理强度。</div>'; return; }
+  $("chartWrap").innerHTML = state.orient === "h" ? renderH(groups) : renderV(groups);
+  attachTips();
+}
+
+function scaleOf(groups) {
+  const vals = groups.flatMap(g => g.items.map(i => i.score));
+  const lo = state.zeroBase ? 0 : Math.max(0, Math.min(...vals) - 5);
+  return niceTicks(lo, Math.max(...vals) + 2);
+}
+const tipAttr = r => `data-tip="${esc(r.model)}|${esc(effLabel(r.effort))}|${r.score.toFixed(1)}"`;
+
+function renderH(groups) {
+  const W = Math.max(560, $("chartWrap").clientWidth - 4);
+  const grouped = state.group !== "none";
+  const labels = groups.flatMap(g => g.items.map(barLabel));
+  const labelW = Math.min(260, Math.max(...labels.map(l => measure(l))) + 16);
+  const barH = 22, gap = 6, gHead = grouped ? 26 : 0, gGap = grouped ? 14 : 0;
+  const top = 8, bottom = 30, left = labelW, right = 50;
+  const { ticks, lo, hi } = scaleOf(groups);
+  const plotW = W - left - right;
+  const x = v => left + (v - lo) / (hi - lo) * plotW;
+  let y = top, body = "";
+  groups.forEach((g, gi) => {
+    if (grouped) {
+      if (gi) y += gGap;
+      body += `<text x="4" y="${y + 17}" font-size="13" font-weight="600">${esc(groupLabel(g.key))}</text>`;
+      body += `<line x1="0" x2="${W - right}" y1="${y + 22}" y2="${y + 22}" stroke="var(--border)"/>`;
+      y += gHead;
+    }
+    g.items.forEach(r => {
+      const w = Math.max(1, x(r.score) - x(lo));
+      body += `<text x="${left - 8}" y="${y + barH / 2 + 4}" text-anchor="end" font-size="12">${esc(barLabel(r))}</text>`;
+      body += `<rect class="bar" x="${x(lo)}" y="${y}" width="${w}" height="${barH}" rx="3" fill="${colorOf(r)}" ${tipAttr(r)}/>`;
+      if (state.showValues) body += `<text x="${x(r.score) + 6}" y="${y + barH / 2 + 4}" font-size="12" font-weight="600">${r.score.toFixed(1)}</text>`;
+      y += barH + gap;
+    });
+  });
+  const H = y + bottom;
+  const grid = ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - bottom + 2}" stroke="var(--grid)"/>
+    <text x="${x(t)}" y="${H - bottom + 18}" text-anchor="middle" font-size="11" style="fill:#8b949e">${t}</text>`).join("");
+  return `<svg id="chart" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${body}</svg>`;
+}
+
+function renderV(groups) {
+  const grouped = state.group !== "none";
+  const n = groups.reduce((s, g) => s + g.items.length, 0);
+  const labels = groups.flatMap(g => g.items.map(barLabel));
+  const maxLabel = Math.max(...labels.map(l => measure(l, 11)));
+  const avail = Math.max(560, $("chartWrap").clientWidth - 4);
+  const gGap = grouped ? 24 : 0, left = 44, right = 12, top = 24;
+  const barW = Math.min(56, Math.max(18, (avail - left - right - gGap * (groups.length - 1)) / n - 8));
+  const gap = Math.max(4, barW * 0.25);
+  const rotate = maxLabel > barW + gap;
+  const labelH = rotate ? Math.min(170, maxLabel * 0.72 + 14) : 22;
+  const groupH = grouped ? 26 : 0, plotH = 360, bottom = labelH + groupH + 8;
+  const W = Math.max(avail, left + right + n * (barW + gap) + gGap * (groups.length - 1));
+  const H = top + plotH + bottom;
+  const { ticks, lo, hi } = scaleOf(groups);
+  const yv = v => top + plotH - (v - lo) / (hi - lo) * plotH;
+  const used = n * (barW + gap) + gGap * (groups.length - 1);
+  let xpos = left + Math.max(0, (W - left - right - used) / 2), body = "";
+  groups.forEach((g, gi) => {
+    if (gi) xpos += gGap;
+    const gStart = xpos;
+    g.items.forEach(r => {
+      const cx = xpos + gap / 2, h = Math.max(1, yv(lo) - yv(r.score));
+      body += `<rect class="bar" x="${cx}" y="${yv(r.score)}" width="${barW}" height="${h}" rx="3" fill="${colorOf(r)}" ${tipAttr(r)}/>`;
+      if (state.showValues) body += `<text x="${cx + barW / 2}" y="${yv(r.score) - 5}" text-anchor="middle" font-size="11" font-weight="600">${r.score.toFixed(1)}</text>`;
+      const lx = cx + barW / 2, ly = top + plotH + 14;
+      body += rotate
+        ? `<text x="${lx}" y="${ly}" font-size="11" text-anchor="end" transform="rotate(-40 ${lx} ${ly})">${esc(barLabel(r))}</text>`
+        : `<text x="${lx}" y="${ly}" font-size="11" text-anchor="middle">${esc(barLabel(r))}</text>`;
+      xpos += barW + gap;
+    });
+    if (grouped) {
+      const gy = top + plotH + labelH + 4;
+      body += `<line x1="${gStart + 2}" x2="${xpos - 2}" y1="${gy}" y2="${gy}" stroke="var(--border)" stroke-width="2"/>`;
+      body += `<text x="${(gStart + xpos) / 2}" y="${gy + 18}" text-anchor="middle" font-size="12" font-weight="600">${esc(groupLabel(g.key))}</text>`;
+    }
+  });
+  const grid = ticks.map(t => `<line x1="${left}" x2="${W - right}" y1="${yv(t)}" y2="${yv(t)}" stroke="var(--grid)"/>
+    <text x="${left - 8}" y="${yv(t) + 4}" text-anchor="end" font-size="11" style="fill:#8b949e">${t}</text>`).join("");
+  return `<svg id="chart" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${body}</svg>`;
+}
+
+function attachTips() {
+  const tip = $("tip");
+  document.querySelectorAll("rect.bar").forEach(b => {
+    b.addEventListener("mousemove", e => {
+      const [m, eff, s] = b.dataset.tip.split("|");
+      tip.innerHTML = `<b>${esc(m)}</b><br>推理强度：${esc(eff)}<br>Intelligence Index：<b>${esc(s)}</b>`;
+      tip.style.display = "block";
+      tip.style.left = Math.min(e.clientX + 12, innerWidth - 220) + "px";
+      tip.style.top = (e.clientY + 12) + "px";
+    });
+    b.addEventListener("mouseleave", () => tip.style.display = "none");
+  });
+}
+
+function svgString() {
+  const svg = $("chart"); if (!svg) return null;
+  const c = svg.cloneNode(true);
+  c.insertAdjacentHTML("afterbegin", `<rect width="100%" height="100%" fill="#161b22"/>`);
+  return new XMLSerializer().serializeToString(c)
+    .replace(/var\(--border\)/g, "#30363d").replace(/var\(--grid\)/g, "#21262d")
+    .replace(/<text /g, '<text fill="#e6edf3" font-family="Segoe UI, Microsoft YaHei, sans-serif" ');
+}
+function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
+function downloadSvg() { const s = svgString(); if (s) download(URL.createObjectURL(new Blob([s], { type: "image/svg+xml" })), "intelligence-compare.svg"); }
+function downloadPng() {
+  const s = svgString(); if (!s) return;
+  const svg = $("chart"), w = +svg.getAttribute("width"), h = +svg.getAttribute("height");
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2;
+    const ctx = c.getContext("2d"); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+    download(c.toDataURL("image/png"), "intelligence-compare.png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+}
+
+// ---------- Manage view ----------
+function fmtTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function statusPill(m) {
+  if (m.status === "error") return `<span class="pill err" title="${esc(m.error || "")}">失败（沿用旧数据）</span>`;
+  if (!hasData(m.slug)) return '<span class="pill nodata">无数据</span>';
+  return '<span class="pill ok">正常</span>';
+}
+function renderTable() {
+  $("modelTable").innerHTML = db.models.map(m => {
+    const sc = Object.entries(db.scores[m.slug] || {}).sort((a, b) => effortIdx(a[0]) - effortIdx(b[0]));
+    return `<tr>
+      <td><span class="swatch" style="background:${vendorColor(m.vendor)}"></span> ${esc(m.name)}</td>
+      <td><a href="https://artificialanalysis.ai/models/${esc(m.slug)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(m.slug)}</a></td>
+      <td>${esc(m.vendor)}</td>
+      <td><div class="scores">${sc.length ? sc.map(([e, s]) => `<span>${esc(effLabel(e))} <b>${s}</b></span>`).join("") : '<span>—</span>'}</div></td>
+      <td>${statusPill(m)}</td>
+      <td class="num">${fmtTime(m.fetchedAt)}</td></tr>`;
+  }).join("") || '<tr><td colspan="6" class="sub">暂无数据。</td></tr>';
+}
+function bindManage() {
+  const actionUrl = `https://github.com/${REPO}/actions/workflows/scrape.yml`;
+  $("runAction").href = $("runAction2").href = actionUrl;
+  $("editConfig").href = `https://github.com/${REPO}/edit/main/models.config.json`;
+}
+
+function switchTab(t) {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${t}`));
+  if (t === "chart") render();
+  history.replaceState(null, "", `#${t}`);
+}
+
+function refreshAll() {
+  [...state.models].forEach(s => { if (!hasData(s)) state.models.delete(s); });
+  buildControls(); syncControls(); renderTable();
+  if ($("view-chart").classList.contains("active")) render();
+}
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+bindChartControls();
+bindManage();
+loadData().then(() => {
+  state.models = new Set(db.models.filter(m => hasData(m.slug)).map(m => m.slug));
+  $("updatedAt").textContent = `数据更新于 ${fmtTime(db.updatedAt)}`;
+  refreshAll();
+  switchTab(location.hash === "#manage" ? "manage" : "chart");
+}).catch(err => {
+  $("chartWrap").innerHTML = `<p class="sub" style="padding:40px;text-align:center">无法加载 data/models.json：${esc(err.message)}</p>`;
+});
+</script>
+</body>
+</html>
