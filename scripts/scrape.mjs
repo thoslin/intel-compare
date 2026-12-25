@@ -71,16 +71,16 @@ const prevBySlug = new Map(previous.models.map(m => [m.slug, m]));
 const now = new Date().toISOString();
 const models = [];
 let ok = 0;
-for (const { slug, vendor } of config.models) {
+for (const { slug, vendor, name, region = "intl" } of config.models) {
   const prev = prevBySlug.get(slug);
   try {
     const r = parseModelPage(await fetchPage(slug), slug);
-    models.push({ slug, name: r.name, vendor: vendor || r.vendor, fetchedAt: now, status: Object.keys(r.scores).length ? "ok" : "nodata", scores: r.scores });
+    models.push({ slug, name: name || r.name, vendor: vendor || r.vendor, region, fetchedAt: now, status: Object.keys(r.scores).length ? "ok" : "nodata", scores: r.scores });
     ok++;
     console.log(`ok   ${slug}: ${JSON.stringify(r.scores)}`);
   } catch (err) {
     const error = String(err.cause?.message || err.message || err);
-    models.push({ slug, name: prev?.name || slug, vendor: vendor || prev?.vendor || "Unknown", fetchedAt: prev?.fetchedAt || null, status: "error", error, scores: prev?.scores || {} });
+    models.push({ slug, name: name || prev?.name || slug, vendor: vendor || prev?.vendor || "Unknown", region, fetchedAt: prev?.fetchedAt || null, status: "error", error, scores: prev?.scores || {} });
     console.error(`FAIL ${slug}: ${error}`);
   }
 }

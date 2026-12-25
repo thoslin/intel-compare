@@ -1,5 +1,5 @@
 {
-  "$comment": "要抓取的模型。slug 是 https://artificialanalysis.ai/models/<slug> 的最后一段；vendor 可选，用于覆盖自动识别的厂商。顺序即页面上的默认顺序。",
+  "$comment": "要抓取的模型。slug 是 https://artificialanalysis.ai/models/<slug> 的最后一段；vendor / name 可选，用于覆盖自动识别的厂商 / 显示名；region 可选，cn 表示国产模型（默认 intl）。顺序即页面上的默认顺序。",
   "models": [
     { "slug": "claude-opus-5-6" },
     { "slug": "claude-sonnet-5-6" },
@@ -12,6 +12,11 @@
     { "slug": "mai-code-2" },
     { "slug": "gemini-4-carbon" },
     { "slug": "gemini-4-neon" },
-    { "slug": "gemini-4-hydrogen" }
+    { "slug": "gemini-4-hydrogen" },
+    { "slug": "qwen4-35b-a3b", "region": "cn" },
+    { "slug": "qwen4-max", "region": "cn" },
+    { "slug": "deepseek-v4-1-flash", "name": "DeepSeek V4.1 Flash", "region": "cn" },
+    { "slug": "glm-5-4", "region": "cn" },
+    { "slug": "kimi-k3-1-pro", "region": "cn" }
   ]
 }

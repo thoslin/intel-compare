@@ -16,7 +16,7 @@
 
 ## 增删模型
 
-编辑 `models.config.json`。`slug` 是模型页网址的最后一段，例如 `https://artificialanalysis.ai/models/claude-opus-5-6` 对应 `claude-opus-5-6`；`vendor` 可选，用于覆盖自动识别的厂商。改完后运行一次抓取。
+编辑 `models.config.json`。`slug` 是模型页网址的最后一段，例如 `https://artificialanalysis.ai/models/claude-opus-5-6` 对应 `claude-opus-5-6`；`vendor` 可选，用于覆盖自动识别的厂商；`name` 可选，用于覆盖显示名；`region` 可选，设为 `"cn"` 的模型会出现在页面的「国产模型」分组和预设中（默认 `"intl"`，即国际模型）。改完后运行一次抓取。
 
 ## 本地运行
 

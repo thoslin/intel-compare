@@ -27,6 +27,10 @@
   legend .links button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px; padding: 0 0 0 8px; }
   label.opt { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 0; cursor: pointer; }
   label.opt.disabled { color: var(--muted); cursor: not-allowed; }
+  .mgroup { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 2px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .mgroup:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .mgroup button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px; padding: 0 0 0 8px; }
+  tr.section td { background: var(--bg); font-weight: 600; color: var(--muted); font-size: 12px; }
   .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
   .note { font-size: 11px; color: var(--muted); margin-left: auto; }
   .seg { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
@@ -97,6 +101,7 @@
           <button class="btn" data-preset="max">全部 · 最高档</button>
           <button class="btn" data-preset="claude">Claude 全档位</button>
           <button class="btn" data-preset="all">全部模型全档位</button>
+          <button class="btn" data-preset="cn">国产模型</button>
         </div>
       </fieldset>
       <fieldset>
@@ -204,7 +209,10 @@ const EFFORT_ORDER = ["Non-reasoning", "Minimal", "Low", "Medium", "High", "Xhig
 const EFFORT_LABEL = { "Non-reasoning": "无推理", Default: "默认" };
 const effLabel = e => EFFORT_LABEL[e] || e;
 const EFFORT_COLORS = { "Non-reasoning": "#6e7681", Minimal: "#c6dbef", Low: "#9ecae1", Medium: "#6baed6", High: "#3182bd", Xhigh: "#8c6bb1", Max: "#e7298a", Persistent: "#f59e0b", Default: "#a1a1aa" };
-const VENDOR_COLORS = { Anthropic: "#d97757", OpenAI: "#3fb68b", Google: "#4c8df6", Microsoft: "#f2c94c", xAI: "#e5e7eb", Meta: "#7c9cff", DeepSeek: "#5b8def", Alibaba: "#ff8a3d", Mistral: "#fa520f" };
+const VENDOR_COLORS = { Anthropic: "#d97757", OpenAI: "#3fb68b", Google: "#4c8df6", Microsoft: "#f2c94c", xAI: "#e5e7eb", Meta: "#7c9cff", DeepSeek: "#5b8def", Alibaba: "#ff8a3d", Mistral: "#fa520f", "Z.ai": "#2dd4bf", Kimi: "#c084fc" };
+const REGIONS = [["intl", "国际模型"], ["cn", "国产模型"]];
+const regionOf = m => m.region === "cn" ? "cn" : "intl";
+const modelsIn = r => db.models.filter(m => regionOf(m) === r);
 const MODEL_PALETTE = ["#d97757","#f4a261","#e76f51","#c9a227","#3fb68b","#2a9d8f","#8ecae6","#4c8df6","#a78bfa","#f472b6","#94a3b8","#84cc16","#22d3ee","#fb7185"];
 function hashColor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 60% 60%)`; }
 const vendorColor = v => VENDOR_COLORS[v] || hashColor(v || "?");
@@ -234,13 +242,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function buildControls() {
-  $("models").innerHTML = db.models.map(m => {
-    const nd = !hasData(m.slug);
-    return `<label class="opt ${nd ? "disabled" : ""}">
-      <input type="checkbox" value="${esc(m.slug)}" ${nd ? "disabled" : ""} ${state.models.has(m.slug) ? "checked" : ""}>
-      <span class="swatch" style="background:${vendorColor(m.vendor)}"></span>${esc(m.name)}
-      ${nd ? '<span class="note">无数据</span>' : ""}</label>`;
-  }).join("");
+  $("models").innerHTML = REGIONS.filter(([r]) => modelsIn(r).length).map(([r, label]) =>
+    `<div class="mgroup"><span>${label}</span><span><button data-rall="${r}">全选</button><button data-rnone="${r}">清空</button></span></div>` +
+    modelsIn(r).map(m => {
+      const nd = !hasData(m.slug);
+      return `<label class="opt ${nd ? "disabled" : ""}">
+        <input type="checkbox" value="${esc(m.slug)}" ${nd ? "disabled" : ""} ${state.models.has(m.slug) ? "checked" : ""}>
+        <span class="swatch" style="background:${vendorColor(m.vendor)}"></span>${esc(m.name)}
+        ${nd ? '<span class="note">无数据</span>' : ""}</label>`;
+    }).join("")).join("");
   const rows = allRows();
   $("efforts").innerHTML = effortsPresent().map(e => {
     const n = rows.filter(d => d.effort === e).length;
@@ -261,6 +271,12 @@ function syncControls() {
 
 function bindChartControls() {
   $("models").addEventListener("change", e => { e.target.checked ? state.models.add(e.target.value) : state.models.delete(e.target.value); render(); });
+  $("models").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.rall) modelsIn(b.dataset.rall).filter(m => hasData(m.slug)).forEach(m => state.models.add(m.slug));
+    if (b.dataset.rnone) modelsIn(b.dataset.rnone).forEach(m => state.models.delete(m.slug));
+    syncControls(); render();
+  });
   $("efforts").addEventListener("change", e => { e.target.checked ? state.efforts.add(e.target.value) : state.efforts.delete(e.target.value); render(); });
   document.querySelectorAll("[data-all]").forEach(b => b.onclick = () => {
     if (b.dataset.all === "models") db.models.filter(m => hasData(m.slug)).forEach(m => state.models.add(m.slug));
@@ -285,6 +301,7 @@ function applyPreset(p) {
   if (p === "medium") Object.assign(state, { models: new Set(all), efforts: new Set(["Medium"]), group: "none", color: "vendor", sort: "score-desc" });
   if (p === "max") Object.assign(state, { models: new Set(all), efforts: new Set(effs), bestOnly: true, group: "none", color: "effort", sort: "score-desc" });
   if (p === "claude") Object.assign(state, { models: new Set(db.models.filter(m => hasData(m.slug) && m.vendor === "Anthropic").map(m => m.slug)), efforts: new Set(effs), group: "model", color: "effort", sort: "effort" });
+  if (p === "cn") Object.assign(state, { models: new Set(modelsIn("cn").filter(m => hasData(m.slug)).map(m => m.slug)), efforts: new Set(effs), group: "model", color: "effort", sort: "score-desc" });
   if (p === "all") Object.assign(state, { models: new Set(all), efforts: new Set(effs), group: "model", color: "effort", sort: "score-desc" });
   syncControls(); render();
 }
@@ -509,7 +526,8 @@ function statusPill(m) {
   return '<span class="pill ok">正常</span>';
 }
 function renderTable() {
-  $("modelTable").innerHTML = db.models.map(m => {
+  $("modelTable").innerHTML = REGIONS.filter(([r]) => modelsIn(r).length).map(([r, label]) =>
+    `<tr class="section"><td colspan="6">${label}（${modelsIn(r).length}）</td></tr>` + modelsIn(r).map(m => {
     const sc = Object.entries(db.scores[m.slug] || {}).sort((a, b) => effortIdx(a[0]) - effortIdx(b[0]));
     return `<tr>
       <td><span class="swatch" style="background:${vendorColor(m.vendor)}"></span> ${esc(m.name)}</td>
@@ -518,7 +536,7 @@ function renderTable() {
       <td><div class="scores">${sc.length ? sc.map(([e, s]) => `<span>${esc(effLabel(e))} <b>${s}</b></span>`).join("") : '<span>—</span>'}</div></td>
       <td>${statusPill(m)}</td>
       <td class="num">${fmtTime(m.fetchedAt)}</td></tr>`;
-  }).join("") || '<tr><td colspan="6" class="sub">暂无数据。</td></tr>';
+  }).join("")).join("") || '<tr><td colspan="6" class="sub">暂无数据。</td></tr>';
 }
 function bindManage() {
   const actionUrl = `https://github.com/${REPO}/actions/workflows/scrape.yml`;
